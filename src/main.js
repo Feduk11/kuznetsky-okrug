@@ -1,4 +1,5 @@
 import './styles.css';
+import { mapPage, wireMap } from './relations.js';
 import { uploadFiles, removeFiles, photoUrl, attachmentUrls, MediaError } from './media.js';
 import { configured, demoMode, db, query, returnUrl, readableError } from './api.js';
 import { project } from './project.js';
@@ -67,7 +68,7 @@ function applyIdeaFilters(){
  const emptySearch=document.querySelector('.ideas-no-results');if(emptySearch)emptySearch.hidden=shown>0||cards.length===0;
 }
 const statusLabels = {submitted:'На рассмотрении',accepted:'В составе',declined:'Не выбрана'};
-const navs = [['cast','Актёрский состав'],['ideas','Идеи сюжета'],['characters','Персонажи'],['roadmap','Дорожная карта'],['lore','Лор трилогии']];
+const navs = [['cast','Актёрский состав'],['ideas','Идеи сюжета'],['characters','Персонажи'],['map','Карта связей'],['roadmap','Дорожная карта'],['lore','Лор трилогии']];
 const route = () => location.hash.startsWith('#/') ? location.hash.slice(2).split('?')[0] || 'cast' : 'cast';
 const sharedIdeaId = () => new URLSearchParams(location.hash.split('?')[1] || '').get('idea');
 const ideaLink = id => location.origin + location.pathname + '#/ideas?idea=' + encodeURIComponent(id);
@@ -147,6 +148,7 @@ async function render() {
     else if(page==='ideas') html=await ideasPage();
     else if(page==='lore') html=await lorePage();
     else if(page==='characters') html=await charactersPage();
+    else if(page==='map') html=heading('Карта связей','К началу третьей серии. Выберите героя, чтобы увидеть его связи.')+mapPage();
     else if(page==='roadmap') html=roadmapPage();
     else if(['login','register','forgot','reset'].includes(page)) html=authPage(page);
     else if(page==='profile') html=await profilePage();
@@ -310,6 +312,7 @@ async function loadIdentity() {
   if(user){const blocks=await Promise.all([readBlock(query(db.from('profiles').select('*').eq('id',user.id).maybeSingle())),readBlock(query(db.from('admin_users').select('user_id').eq('user_id',user.id)))]);profile=blocks[0].data;admin=(blocks[1].data||[]).length>0;}
 }
 function wire(page){
+  if(page==='map') wireMap();
   document.querySelectorAll('.retry-block').forEach(button=>button.onclick=()=>render());
   if(page==='cast'){
     const counter=document.getElementById('home-idea-count');
