@@ -93,3 +93,8 @@
 .hood-portrait img{position:absolute;right:0;top:0;width:235%;max-width:none;height:auto}
 .cv .shot .hood-portrait img{width:187%;min-height:100%;object-fit:cover;object-position:right top}
 @media(prefers-reduced-motion:reduce){.cv .rail button,.cv .rail .pic{transition:none}}
+/* Keep the full scene in cinema and focus on the face in the square views. */
+.cv .rail .cv-crypto,.cv .list .cv-crypto,.cv .print .cv-crypto,.rm-face.rm-crypto{
+ object-position:67% top;
+ object-view-box:inset(0 24% 36% 40%);
+}
