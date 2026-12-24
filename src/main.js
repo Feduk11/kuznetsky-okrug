@@ -1,4 +1,6 @@
 import './styles.css';
+import { mountCharacterViews } from './characterViews.js';
+let disposeCharacters;
 import { mapPage, wireMap } from './relations.js';
 import { uploadFiles, removeFiles, photoUrl, attachmentUrls, MediaError } from './media.js';
 import { configured, demoMode, db, query, returnUrl, readableError } from './api.js';
@@ -124,6 +126,8 @@ function wireHeader(){
  paintHeaderNotifications();refreshHeaderNotifications();
 }
 function frame(page) {
+  disposeCharacters?.();
+  disposeCharacters = null;
   const navScroll=document.querySelector('.nav')?.scrollLeft || 0;
   const navigation=admin?[...navs.slice(0,-1),['admin','Управление'],navs.at(-1)]:navs;
   root.innerHTML=`<div class="shell">${demoMode?`<div class="demo-bar"><div><b>Локальный прототип</b><span>Тестовые данные · не канон трилогии</span></div><div class="demo-controls"><label for="demo-role">Смотреть как</label><select id="demo-role"><option value="guest" ${getDemoRole()==='guest'?'selected':''}>Гость</option><option value="actor" ${getDemoRole()==='actor'?'selected':''}>Актёр</option><option value="organizer" ${getDemoRole()==='organizer'?'selected':''}>Организатор и актёр</option></select><button id="demo-reset" type="button">Сбросить демо</button></div></div>`:''}<header class="header"><a class="brand" href="#/cast"><img src="${import.meta.env.BASE_URL}favicon.svg" alt=""><span>${e(project.title)}</span></a><nav class="nav" aria-label="Основная навигация">${navigation.map(([id,label])=>`<a href="#/${id}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav><div class="header-account">${headerNotifications()}<a class="account" href="#/${user?'profile':'login'}">${user?'Мой профиль':'Войти'}</a></div></header><main id="main" tabindex="-1" class="content"><div class="topline"><b>III</b><span></span>${e(project.subtitle)}</div><div id="view" aria-busy="true"><div class="loading-skeleton" role="status"><span class="sr-only">Загружаем…</span><div></div><div></div><div></div></div></div></main><footer class="footer"><span>${e(project.title)} · ${demoMode?'Демо сохраняет изменения только в этом браузере':'Собираем команду заключительного фильма'}</span><a href="#/privacy">Как используются ваши данные</a></footer></div>`;
@@ -312,6 +316,7 @@ async function loadIdentity() {
   if(user){const blocks=await Promise.all([readBlock(query(db.from('profiles').select('*').eq('id',user.id).maybeSingle())),readBlock(query(db.from('admin_users').select('user_id').eq('user_id',user.id)))]);profile=blocks[0].data;admin=(blocks[1].data||[]).length>0;}
 }
 function wire(page){
+  if(page==='characters') disposeCharacters=mountCharacterViews(document.querySelector('#view'),e);
   if(page==='map') wireMap();
   document.querySelectorAll('.retry-block').forEach(button=>button.onclick=()=>render());
   if(page==='cast'){
