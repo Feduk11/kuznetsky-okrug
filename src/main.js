@@ -148,7 +148,7 @@ async function render() {
     else if(page==='ideas') html=await ideasPage();
     else if(page==='lore') html=await lorePage();
     else if(page==='characters') html=await charactersPage();
-    else if(page==='map') html=heading('Карта связей','К началу третьей серии. Выберите героя, чтобы увидеть его связи.')+mapPage();
+    else if(page==='map') html=heading('По итогам двух серий','Выберите героя, чтобы увидеть его связи.')+mapPage();
     else if(page==='roadmap') html=roadmapPage();
     else if(['login','register','forgot','reset'].includes(page)) html=authPage(page);
     else if(page==='profile') html=await profilePage();
