@@ -13,7 +13,7 @@ const people = {
   chesha:['Чеша','Охрана Дона'],
   cheren:['Черен','Охрана Дона'],
   fedor:['Фёдор','Человек Дона'],
-  narko:['Наркоман','Помощник Туза'],
+  baryga:['Барыга','Он же Наркоман, помощник Туза'],
   himik:['Химик','Создаёт препараты'],
   rus:['Русплит','Имя и портрет требуют уточнения'],
   jordan:['Джорданио Бахулиус','Старый знакомый Дона'],
@@ -23,7 +23,7 @@ const people = {
 const groups = [
   ['Команда Жоры',['zhora','vanya','karpuha','svyat','pasha','saboteur']],
   ['Сторона Джорданио',['jordan','sergey','crypto']],
-  ['Семья Потника и её окружение',['don','tuz','chesha','cheren','fedor','narko','himik','rus']]
+  ['Семья Потника и её окружение',['don','tuz','chesha','cheren','fedor','baryga','himik','rus']]
 ];
 const overview = [
   ['zhora','don','Жора хочет отомстить Дону за гибель Паши.'],
@@ -48,15 +48,16 @@ const edges = [...overview,
   ['don','fedor','Фёдор служит в группировке Потника.'],
   ['don','himik','Дон пробует препарат Химика и теряет контроль.'],
   ['don','rus','Дон требует объяснить, куда пропал Русплит.'],
-  ['tuz','narko','Наркоман становится помощником Туза.'],
+  ['tuz','baryga','Барыга становится помощником Туза.'],
   ['tuz','fedor','За карточным столом Туз отчитывает Фёдора.'],
-  ['svyat','narko','Святослав приводит наркомана к Дону.'],
-  ['himik','narko','Наркоман просит у Химика такой же препарат, как у Дона.'],
+  ['svyat','baryga','Святослав приводит Барыгу к Дону.'],
+  ['himik','baryga','Барыга просит у Химика такой же препарат, как у Дона.'],
   ['jordan','sergey','Серёга Авиаторы привозит Джорданио в город на красном джипе.']
 ];
 
 function face(id) {
   const src = photos['./map-'+id+'.jpg'] || photos['./map-'+id+'.png'];
+  if (id==="baryga") return `<span class="rm-face hood-portrait"><img src="${src}" alt=""></span>`;
   return src ? `<img class="rm-face rm-${id}" src="${src}" alt="">`
     : '<span class="rm-face rm-letter" aria-hidden="true">К</span>';
 }

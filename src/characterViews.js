@@ -4,11 +4,11 @@ const roles=new Map([
  ['жора','zhora'],['дон потник','don'],['джорданио быхулиос','jordan'],['джорданио бахулиус','jordan'],
  ['туз','tuz'],['святослав','svyat'],['паша','pasha'],['вано','vanya'],['ваня','vanya'],
  ['химик','himik'],['фёдор','fedor'],['карпуха','karpuha'],['дима черен','cheren'],
- ['серёга авиаторы','sergey'],['саботёр','saboteur'],['чеша','chesha'],['наркоман','narko'],['крипто','crypto']
+ ['серёга авиаторы','sergey'],['саботёр','saboteur'],['чеша','chesha'],['наркоман','baryga'],['барыга','baryga'],['крипто','crypto']
 ]);
 const teams=[
  ['Команда Жоры','zhora vanya karpuha pasha svyat saboteur'],
- ['Окружение Дона','don tuz chesha cheren himik fedor narko'],
+ ['Окружение Дона','don tuz chesha cheren himik fedor baryga'],
  ['Сторона Джорданио','jordan sergey crypto']
 ];
 const modes=[
@@ -44,10 +44,45 @@ export function mountCharacterViews(view,escape){
  view.querySelector('.heading').append(bar);
  stage.className='cv';
  cards.before(stage);
- let mode='cinema',index=0,chosen=false,paused=false,timer,queue=[];
+ let mode='cinema',index=0,chosen=false,paused=false,timer,queue=[],scrollFrame;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function centerPortrait(active,automatic){
+  cancelAnimationFrame(scrollFrame);
+  const rail=active.parentNode;
+  const target=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
+  if(!automatic||reduced.matches||mode!=='cinema'){
+   rail.scrollTo({left:target,top:active.offsetTop-(rail.clientHeight-active.offsetHeight)/2,behavior:reduced.matches?'instant':'smooth'});
+   return;
+  }
+  const start=rail.scrollLeft;
+  const delta=Math.max(0,Math.min(target,rail.scrollWidth-rail.clientWidth))-start;
+  if(!delta)return;
+  const begin=performance.now();
+  function slide(now){
+   const t=Math.max(0,Math.min(1,(now-begin)/950));
+   rail.scrollLeft=start+delta*t*t*(3-2*t);
+   if(t<1)scrollFrame=requestAnimationFrame(slide);
+  }
+  scrollFrame=requestAnimationFrame(slide);
+ }
+ function changeText(node,html,fade){
+  if(!fade){node.innerHTML=html;return}
+  const old=node.cloneNode(true);
+  old.inert=true;
+  old.setAttribute('aria-hidden','true');
+  old.classList.add('cv-previous');
+  old.style.width=node.offsetWidth+'px';
+  old.style.top=node.offsetTop+'px';
+  old.style.left=node.offsetLeft+'px';
+  node.after(old);
+  node.innerHTML=html;
+  old.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards',easing:'ease-in-out'}).onfinish=()=>old.remove();
+  node.animate([{opacity:0},{opacity:1}],{duration:680,delay:350,fill:'backwards',easing:'ease-in-out'});
+ }
  try{const saved=localStorage.getItem(key);if(modes.some(([id])=>id===saved))mode=saved}catch{}
  const face=(c,wide=false)=>{
   const src=wide?c.scene:c.portrait;
+  if(c.id==="baryga")return `<span class="pic hood-portrait"><img src="${src}" alt=""></span>`;
   return src?`<img class="pic cv-${c.id}" src="${src}" alt="">`:`<span class="pic blank">${c.letter}</span>`;
  };
  function controls(){
@@ -74,6 +109,7 @@ export function mountCharacterViews(view,escape){
   paused=true;clearTimeout(timer);syncPlay();
  }
  function select(i,automatic=false){
+  stage.querySelectorAll('.cv-previous').forEach(el=>el.remove());
   if(!automatic){pause();chosen=true;queue=[]}
   index=i;
   const c=list[index],cinema=mode==='cinema';
@@ -91,18 +127,16 @@ export function mountCharacterViews(view,escape){
    stage.querySelector('.railtitle span').textContent=c.status;
   }
   const intro=`<div><small>${c.team}</small><h2>${c.name}</h2>${c.actor}<p class="lead">${c.desc}</p>${c.apply}</div>`;
-  area.innerHTML=cinema?intro:`<div class="record"><div class="print">${face(c)}<small>${c.status}</small></div>${intro}</div>`;
+  const fade=cinema&&prev&&automatic&&!reduced.matches;
+  changeText(area,cinema?intro:`<div class="record"><div class="print">${face(c)}<small>${c.status}</small></div>${intro}</div>`,fade);
   const bio=stage.querySelector('.cv-bio');
-  bio.innerHTML=c.bio;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const node of [area,bio])node.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
-  }
+  changeText(bio,c.bio,fade);
   stage.querySelectorAll('[data-hero]').forEach((el,k)=>el.setAttribute('aria-pressed',k===index));
-  const active=stage.querySelector('[data-hero][aria-pressed=true]'),p=active.parentNode;
-  p.scrollTo({left:active.offsetLeft-(p.clientWidth-active.offsetWidth)/2,top:active.offsetTop-(p.clientHeight-active.offsetHeight)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  centerPortrait(stage.querySelector('[data-hero][aria-pressed=true]'),automatic);
   schedule();
  }
  function render(){
+  cancelAnimationFrame(scrollFrame);
   clearTimeout(timer);
   bar.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode));
   cards.hidden=mode!=='original';
@@ -156,5 +190,5 @@ export function mountCharacterViews(view,escape){
  };
  document.addEventListener('visibilitychange',schedule);
  render();
- return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',schedule)};
+ return ()=>{clearTimeout(timer);cancelAnimationFrame(scrollFrame);document.removeEventListener('visibilitychange',schedule)};
 }

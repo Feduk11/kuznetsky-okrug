@@ -24,7 +24,7 @@
 .cv .shot .pic{position:absolute;inset:0;height:100%;object-position:center top;font-size:72px}
 .cv .shot .cv-vanya{object-position:left top}
 .cv .shot small{position:absolute;top:16px;left:16px;background:#181818;color:white;padding:4px 8px;border-radius:4px;z-index:2}
-.cv .shot .old{z-index:1;animation:cv-fade .65s ease-in-out forwards}
+.cv .shot .old{z-index:1;animation:cv-fade 1.15s cubic-bezier(.42,0,.58,1) forwards}
 @keyframes cv-fade{to{opacity:0}}
 .cv .screen article{padding:32px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .cv .bottom{margin-top:auto;padding-top:32px;flex-wrap:wrap}
@@ -85,3 +85,11 @@
 }
 @media(prefers-reduced-motion:reduce){.cv .old{display:none}}
 .cv .screen .cv-info{min-height:240px}@media(max-width:760px){.cv .screen .cv-info{min-height:204px}}
+.cv{position:relative}
+.cv .cv-previous{position:absolute;margin:0;pointer-events:none}
+.cv .rail button,.cv .rail .pic{transition:color .45s,outline-color .45s}
+.cv .rail .pic{outline:2px solid transparent;outline-offset:2px}
+.hood-portrait{position:relative;overflow:hidden}
+.hood-portrait img{position:absolute;right:0;top:0;width:235%;max-width:none;height:auto}
+.cv .shot .hood-portrait img{width:187%;min-height:100%;object-fit:cover;object-position:right top}
+@media(prefers-reduced-motion:reduce){.cv .rail button,.cv .rail .pic{transition:none}}
